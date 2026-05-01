@@ -8,6 +8,7 @@ export interface StructuredData {
 export interface Note {
   id: string;
   content: string;
+  summary: string;
   createdAt: number;
   updatedAt: number;
   structured: StructuredData;
@@ -24,9 +25,10 @@ export function getLocalNotes(): Note[] {
   if (!stored) return [];
   try {
     const parsed = JSON.parse(stored);
-    // Ensure back-compatibility for notes created without 'structured' field
+    // Ensure back-compatibility for all fields
     return parsed.map((note: any) => ({
       ...note,
+      summary: note.summary || '',
       structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] }
     }));
   } catch (error) {

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Note, getLocalNotes, saveLocalNotes, generateId } from '@/lib/notes';
 import { extractStructure } from '@/lib/extractor';
+import { generateSummary } from '@/lib/summarizer';
 
 export function useNotes() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -19,6 +20,7 @@ export function useNotes() {
     const newNote: Note = {
       id: generateId(),
       content: '',
+      summary: '',
       createdAt: Date.now(),
       updatedAt: Date.now(),
       structured: { tasks: [], ideas: [], expenses: [], important: [] }
@@ -31,6 +33,7 @@ export function useNotes() {
       const trimmedContent = content.trim();
       const existingNoteIndex = prev.findIndex(n => n.id === id);
       const structured = extractStructure(content);
+      const summary = generateSummary(content);
       
       let newNotes: Note[];
 
@@ -40,6 +43,7 @@ export function useNotes() {
         const updatedNote = { 
           ...prev[existingNoteIndex], 
           content, 
+          summary,
           structured,
           updatedAt: Date.now() 
         };
@@ -49,6 +53,7 @@ export function useNotes() {
         const newNote: Note = {
           id,
           content,
+          summary,
           createdAt: Date.now(),
           updatedAt: Date.now(),
           structured

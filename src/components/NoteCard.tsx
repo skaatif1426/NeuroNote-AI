@@ -3,8 +3,6 @@
 import { Note } from '@/lib/notes';
 import { formatDistanceToNow } from 'date-fns';
 import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 
 interface NoteCardProps {
   note: Note;
@@ -13,11 +11,11 @@ interface NoteCardProps {
 }
 
 export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
-  const lines = note.content.trim().split('\n').filter(line => line.trim() !== '');
-  const title = lines[0] || 'Untitled Note';
-  const preview = lines.length > 1 
-    ? lines.slice(1).join(' ') 
-    : (note.content.length > title.length ? note.content.substring(title.length).trim() : 'No additional content...');
+  const title = note.summary || 'Untitled Note';
+  
+  // Preview logic: take the content excluding the summary line if possible
+  const contentWithoutTitle = note.content.replace(note.summary, '').trim();
+  const preview = contentWithoutTitle || 'No additional content...';
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
