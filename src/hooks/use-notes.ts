@@ -7,6 +7,7 @@ export function useNotes() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Initial load from storage
   useEffect(() => {
     const loaded = getLocalNotes();
     setNotes(loaded.sort((a, b) => b.updatedAt - a.updatedAt));
@@ -20,27 +21,43 @@ export function useNotes() {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-    // Note: We don't save empty notes to localStorage immediately 
-    // to satisfy the requirement: "Empty notes are not saved as blank cards unless content has been typed."
     return newNote;
   }, []);
 
   const updateNote = useCallback((id: string, content: string) => {
     setNotes((prev) => {
-      const existing = prev.find(n => n.id === id);
-      const otherNotes = prev.filter(n => n.id !== id);
+      const trimmedContent = content.trim();
+      const existingNoteIndex = prev.findIndex(n => n.id === id);
       
-      const updatedNote: Note = existing 
-        ? { ...existing, content, updatedAt: Date.now() }
-        : { id, content, createdAt: Date.now(), updatedAt: Date.now() };
+      let newNotes: Note[];
 
-      // Filter out empty notes if they were somehow stored
-      const newNotes = [updatedNote, ...otherNotes]
-        .filter(n => n.content.trim() !== '')
-        .sort((a, b) => b.updatedAt - a.updatedAt);
-        
-      saveLocalNotes(newNotes);
-      return newNotes;
+      if (trimmedContent === '') {
+        // If content is empty, ensure it's removed from the list
+        newNotes = prev.filter(n => n.id !== id);
+      } else if (existingNoteIndex > -1) {
+        // Update existing note
+        const updatedNote = { 
+          ...prev[existingNoteIndex], 
+          content, 
+          updatedAt: Date.now() 
+        };
+        const others = prev.filter(n => n.id !== id);
+        newNotes = [updatedNote, ...others];
+      } else {
+        // Create new note entry
+        const newNote: Note = {
+          id,
+          content,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        newNotes = [newNote, ...prev];
+      }
+
+      // Maintain newest-first order
+      const sortedNotes = [...newNotes].sort((a, b) => b.updatedAt - a.updatedAt);
+      saveLocalNotes(sortedNotes);
+      return sortedNotes;
     });
   }, []);
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNotes } from '@/hooks/use-notes';
 import { NoteCard } from '@/components/NoteCard';
 import { NoteEditor } from '@/components/NoteEditor';
@@ -10,23 +10,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const { notes, isLoading, createNote, updateNote, deleteNote, getNoteById } = useNotes();
-  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
+  const [activeNote, setActiveNote] = useState<Note | null>(null);
 
   const handleNewNote = () => {
     const newNote = createNote();
-    setActiveNoteId(newNote.id);
-    setIsCreatingNew(true);
+    setActiveNote(newNote);
   };
 
   const handleOpenNote = (id: string) => {
-    setActiveNoteId(id);
-    setIsCreatingNew(false);
+    const note = getNoteById(id);
+    if (note) {
+      setActiveNote(note);
+    }
   };
 
-  const activeNote = activeNoteId 
-    ? (getNoteById(activeNoteId) || (isCreatingNew ? { id: activeNoteId, content: '', createdAt: Date.now(), updatedAt: Date.now() } as Note : null)) 
-    : null;
+  const handleCloseEditor = () => {
+    setActiveNote(null);
+  };
 
   return (
     <main className="min-h-screen max-w-2xl mx-auto px-6 py-12 relative flex flex-col gap-10">
@@ -87,10 +87,7 @@ export default function Home() {
         <NoteEditor
           initialNote={activeNote}
           onSave={updateNote}
-          onBack={() => {
-            setActiveNoteId(null);
-            setIsCreatingNew(false);
-          }}
+          onBack={handleCloseEditor}
         />
       )}
     </main>
