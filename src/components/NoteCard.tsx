@@ -2,8 +2,9 @@
 
 import { Note } from '@/lib/notes';
 import { formatDistanceToNow } from 'date-fns';
-import { Trash2 } from 'lucide-react';
+import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 interface NoteCardProps {
   note: Note;
@@ -12,7 +13,6 @@ interface NoteCardProps {
 }
 
 export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
-  // Extract title and preview cleanly
   const lines = note.content.trim().split('\n').filter(line => line.trim() !== '');
   const title = lines[0] || 'Untitled Note';
   const preview = lines.length > 1 
@@ -24,21 +24,58 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
     onDelete(note.id);
   };
 
+  const hasTasks = note.structured.tasks.length > 0;
+  const hasIdeas = note.structured.ideas.length > 0;
+  const hasExpenses = note.structured.expenses.length > 0;
+  const hasImportant = note.structured.important.length > 0;
+
   return (
     <div 
       onClick={() => onClick(note.id)}
       className="group relative bg-card border border-border/50 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:scale-[1.01] hover:border-primary/30 active:scale-95 note-card-shadow"
     >
-      <div className="flex flex-col gap-2">
-        <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-          {title}
-        </h3>
-        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10">
-          {preview}
-        </p>
-        <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60 mt-1">
-          Last updated {formatDistanceToNow(note.updatedAt, { addSuffix: true })}
-        </span>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+            {title}
+          </h3>
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10">
+            {preview}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 mt-1">
+          {hasTasks && (
+            <div className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full border border-primary/10">
+              <CheckCircle2 className="w-2.5 h-2.5" />
+              TASK
+            </div>
+          )}
+          {hasIdeas && (
+            <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+              <Lightbulb className="w-2.5 h-2.5" />
+              IDEA
+            </div>
+          )}
+          {hasExpenses && (
+            <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <Banknote className="w-2.5 h-2.5" />
+              MONEY
+            </div>
+          )}
+          {hasImportant && (
+            <div className="flex items-center gap-1 text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+              <AlertCircle className="w-2.5 h-2.5" />
+              URGENT
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60">
+            {formatDistanceToNow(note.updatedAt, { addSuffix: true })}
+          </span>
+        </div>
       </div>
 
       <button

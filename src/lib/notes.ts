@@ -1,8 +1,16 @@
+export interface StructuredData {
+  tasks: string[];
+  ideas: string[];
+  expenses: string[];
+  important: string[];
+}
+
 export interface Note {
   id: string;
   content: string;
   createdAt: number;
   updatedAt: number;
+  structured: StructuredData;
 }
 
 const STORAGE_KEY = 'neuronote_data';
@@ -15,7 +23,12 @@ export function getLocalNotes(): Note[] {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (!stored) return [];
   try {
-    return JSON.parse(stored);
+    const parsed = JSON.parse(stored);
+    // Ensure back-compatibility for notes created without 'structured' field
+    return parsed.map((note: any) => ({
+      ...note,
+      structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] }
+    }));
   } catch (error) {
     console.error('Failed to parse notes from storage:', error);
     return [];

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Note, getLocalNotes, saveLocalNotes, generateId } from '@/lib/notes';
+import { extractStructure } from '@/lib/extractor';
 
 export function useNotes() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -20,6 +21,7 @@ export function useNotes() {
       content: '',
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      structured: { tasks: [], ideas: [], expenses: [], important: [] }
     };
     return newNote;
   }, []);
@@ -28,33 +30,32 @@ export function useNotes() {
     setNotes((prev) => {
       const trimmedContent = content.trim();
       const existingNoteIndex = prev.findIndex(n => n.id === id);
+      const structured = extractStructure(content);
       
       let newNotes: Note[];
 
       if (trimmedContent === '') {
-        // If content is empty, ensure it's removed from the list
         newNotes = prev.filter(n => n.id !== id);
       } else if (existingNoteIndex > -1) {
-        // Update existing note
         const updatedNote = { 
           ...prev[existingNoteIndex], 
           content, 
+          structured,
           updatedAt: Date.now() 
         };
         const others = prev.filter(n => n.id !== id);
         newNotes = [updatedNote, ...others];
       } else {
-        // Create new note entry
         const newNote: Note = {
           id,
           content,
           createdAt: Date.now(),
           updatedAt: Date.now(),
+          structured
         };
         newNotes = [newNote, ...prev];
       }
 
-      // Maintain newest-first order
       const sortedNotes = [...newNotes].sort((a, b) => b.updatedAt - a.updatedAt);
       saveLocalNotes(sortedNotes);
       return sortedNotes;
