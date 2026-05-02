@@ -2,8 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'NeuroNote AI - Clarity in Every Thought',
-  description: 'A premium minimalist note-taking application designed for mental clarity.',
+  title: 'NeuroNote AI - Capture thoughts. Find structure.',
+  description: 'A premium minimalist note-taking application designed for mental clarity and structured thinking.',
 };
 
 export default function RootLayout({

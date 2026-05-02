@@ -68,9 +68,7 @@ export function ProfileView() {
         title: "Local notes deleted",
         description: "All notes have been removed from this device.",
       });
-      // Force refresh of the notes list if visible, but since we are in ProfileView 
-      // the list will refresh when user switches back to Notes tab.
-      window.location.reload(); // Simple way to reset app state
+      window.location.reload();
     } catch (error) {
       toast({
         variant: "destructive",
@@ -93,7 +91,7 @@ export function ProfileView() {
         </div>
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">NeuroNote AI</h1>
-          <p className="text-sm text-muted-foreground">Version 1.2.0 • Play Store Ready</p>
+          <p className="text-sm text-muted-foreground font-medium">Capture thoughts. Find structure.</p>
         </div>
       </div>
 
