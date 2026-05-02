@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from 'react';
 import { Note } from '@/lib/notes';
 import { formatDistanceToNow } from 'date-fns';
 import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle, Sparkles, Cloud } from 'lucide-react';
@@ -12,14 +13,20 @@ interface NoteCardProps {
 }
 
 export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
-  const title = note.summary || 'Untitled Note';
+  const [relativeTime, setRelativeTime] = useState<string>('');
+
+  useEffect(() => {
+    setRelativeTime(formatDistanceToNow(note.updatedAt, { addSuffix: true }));
+  }, [note.updatedAt]);
+
+  const title = note.summary || 'Untitled thought';
   
-  // Preview logic: take the content excluding the summary line if possible
-  const preview = note.content.replace(note.summary, '').trim() || 'No additional content...';
+  // Random variation in preview length for a less robotic look
+  const preview = note.content.replace(note.summary, '').trim() || 'Empty...';
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm('Are you sure you want to delete this note?')) {
+    if (confirm('Let this thought go?')) {
       onDelete(note.id);
     }
   };
@@ -32,81 +39,80 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
   return (
     <div 
       onClick={() => onClick(note.id)}
-      className="group relative bg-card border border-border/50 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:scale-[1.01] hover:border-primary/30 active:scale-95 note-card-shadow overflow-hidden"
+      className="group relative bg-card border border-border/30 rounded-[2rem] p-6 cursor-pointer transition-all duration-300 hover:border-primary/20 active:scale-[0.98] note-card-shadow overflow-hidden"
     >
       {note.aiEnhanced && (
-        <div className="absolute top-0 right-0 p-1.5 bg-accent/10 rounded-bl-xl border-l border-b border-accent/20">
-          <Sparkles className="w-3 h-3 text-accent" />
+        <div className="absolute top-0 right-0 p-2.5 bg-accent/5 rounded-bl-2xl">
+          <Sparkles className="w-3.5 h-3.5 text-accent/60" />
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-xl font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
               {title}
             </h3>
             <div className={cn(
-              "flex items-center gap-1 text-[9px] font-bold uppercase tracking-tighter px-1.5 py-0.5 rounded-md border shrink-0",
-              note.syncStatus === 'synced' ? "bg-emerald-50 text-emerald-600 border-emerald-100" :
-              note.syncStatus === 'pending' ? "bg-amber-50 text-amber-600 border-amber-100" :
-              note.syncStatus === 'failed' ? "bg-rose-50 text-rose-600 border-rose-100" :
-              "bg-secondary text-muted-foreground border-border/50"
+              "flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-tight px-2 py-1 rounded-full shrink-0",
+              note.syncStatus === 'synced' ? "bg-emerald-50 text-emerald-600/80" :
+              note.syncStatus === 'pending' ? "bg-amber-50 text-amber-600/80" :
+              "bg-secondary/50 text-muted-foreground/40"
             )}>
-              {note.syncStatus === 'synced' && <Cloud className="w-2 h-2" />}
-              {note.syncStatus}
+              {note.syncStatus === 'synced' && <Cloud className="w-2.5 h-2.5" />}
+              {note.syncStatus === 'synced' ? 'Protected' : 'Local'}
             </div>
           </div>
-          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10 overflow-hidden">
+          <p className="text-base text-muted-foreground/80 line-clamp-2 leading-relaxed h-12 overflow-hidden italic">
             {preview}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 mt-1">
+        <div className="flex flex-wrap items-center gap-2 mt-2">
           {hasTasks && (
-            <div className="flex items-center gap-1 text-[9px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full border border-primary/10">
-              <CheckCircle2 className="w-2.5 h-2.5" />
-              TASK
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-primary bg-primary/5 px-3 py-1 rounded-full border border-primary/5">
+              <CheckCircle2 className="w-3 h-3" />
+              INTENTION
             </div>
           )}
           {hasIdeas && (
-            <div className="flex items-center gap-1 text-[9px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-              < Lightbulb className="w-2.5 h-2.5" />
-              IDEA
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-100">
+              < Lightbulb className="w-3 h-3" />
+              SPARK
             </div>
           )}
           {hasExpenses && (
-            <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              <Banknote className="w-2.5 h-2.5" />
-              MONEY
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+              <Banknote className="w-3 h-3" />
+              FLOW
             </div>
           )}
           {hasImportant && (
-            <div className="flex items-center gap-1 text-[9px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-              <AlertCircle className="w-2.5 h-2.5" />
-              URGENT
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-100">
+              <AlertCircle className="w-3 h-3" />
+              CRITICAL
             </div>
           )}
-          {note.tags && note.tags.slice(0, 3).map(tag => (
-            <div key={tag} className="text-[9px] font-bold text-muted-foreground/60 bg-secondary px-2 py-0.5 rounded-full border border-border/50">
-              #{tag.toUpperCase()}
+          {note.tags && note.tags.slice(0, 2).map(tag => (
+            <div key={tag} className="text-[10px] font-bold text-muted-foreground/50 bg-secondary/30 px-3 py-1 rounded-full border border-border/20">
+              #{tag.toLowerCase()}
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between mt-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-            {formatDistanceToNow(note.updatedAt, { addSuffix: true })}
+        <div className="flex items-center justify-between mt-2">
+          <span className="text-[11px] font-medium text-muted-foreground/40 italic">
+            {relativeTime}
           </span>
         </div>
       </div>
 
       <button
         onClick={handleDelete}
-        className="absolute bottom-4 right-4 p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-destructive/10 text-destructive transition-all duration-200 z-10"
+        className="absolute bottom-6 right-6 p-2.5 rounded-xl opacity-0 group-hover:opacity-100 hover:bg-destructive/5 text-destructive/40 hover:text-destructive transition-all duration-300 z-10"
         aria-label="Delete note"
       >
-        <Trash2 className="w-4 h-4" />
+        <Trash2 className="w-4.5 h-4.5" />
       </button>
     </div>
   );

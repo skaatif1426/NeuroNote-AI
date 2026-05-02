@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 231 44% 95%;
+    --background: 231 44% 97%;
     --foreground: 224 71.4% 4.1%;
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
@@ -23,7 +23,7 @@
     --border: 220 13% 91%;
     --input: 220 13% 91%;
     --ring: 239 58% 64%;
-    --radius: 1rem;
+    --radius: 1.25rem;
   }
 
   .dark {
@@ -59,7 +59,7 @@
 }
 
 .note-card-shadow {
-  box-shadow: 0 4px 20px -4px rgba(105, 107, 219, 0.1);
+  box-shadow: 0 10px 30px -10px rgba(105, 107, 219, 0.08);
 }
 
 .editor-textarea {
@@ -67,4 +67,8 @@
 }
 .editor-textarea::-webkit-scrollbar {
   display: none;
+}
+
+.soft-press {
+  @apply active:scale-[0.98] transition-transform duration-200;
 }

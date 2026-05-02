@@ -43,15 +43,13 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
 
   const triggerSave = useCallback((newContent: string, aiData?: Partial<Note>) => {
     const trimmed = newContent.trim();
-    // Only save if content changed or we have new AI data
     if (trimmed !== lastSavedContent.current || aiData) {
       setIsSaving(true);
       onSave(initialNote.id, newContent, aiData);
       lastSavedContent.current = newContent;
       setIsSaving(false);
       setShowSaved(true);
-      // Brief visibility for the "Saved" indicator
-      setTimeout(() => setShowSaved(false), 1500);
+      setTimeout(() => setShowSaved(false), 2000);
     }
   }, [initialNote.id, onSave]);
 
@@ -59,7 +57,6 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     const value = e.target.value;
     setContent(value);
 
-    // If they edit an AI-enhanced note, revert to standard mode until re-enhanced
     if (currentAiData.aiEnhanced) {
       setCurrentAiData(prev => ({ ...prev, aiEnhanced: false }));
     }
@@ -67,7 +64,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       triggerSave(value);
-    }, 800);
+    }, 1200); // Slower debounce for a more relaxed feel
   };
 
   const handleEnhanceWithAI = async () => {
@@ -92,14 +89,14 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
       triggerSave(content, aiNoteData);
       
       toast({
-        title: "Enhancement Complete",
-        description: "AI has organized your thoughts.",
+        title: "Tidied up",
+        description: "Your thoughts are now structured.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "AI Enhancement Failed",
-        description: "AI enhancement is unavailable right now. Your note is still saved locally.",
+        title: "AI is resting",
+        description: "Your note is safe locally.",
       });
     } finally {
       setIsEnhancing(false);
@@ -108,25 +105,10 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
 
   const handleBack = () => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    // Final save check before navigating away
     if (content !== lastSavedContent.current) {
       onSave(initialNote.id, content, currentAiData.aiEnhanced ? currentAiData : undefined);
     }
     onBack();
-  };
-
-  const handleShare = () => {
-    if (!content.trim()) return;
-    const currentNote: Note = {
-      ...initialNote,
-      content,
-      summary: currentAiData.summary || initialNote.summary,
-      structured: displayStructured,
-      tags: currentAiData.tags || initialNote.tags,
-      updatedAt: Date.now(),
-      syncStatus: 'local'
-    };
-    shareNote(currentNote);
   };
 
   const handleCopy = async () => {
@@ -135,23 +117,9 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     if (success) {
       toast({
         title: "Copied",
-        description: "Note content copied to clipboard.",
+        description: "Ready to be shared.",
       });
     }
-  };
-
-  const handleExport = () => {
-    if (!content.trim()) return;
-    const currentNote: Note = {
-      ...initialNote,
-      content,
-      summary: currentAiData.summary || initialNote.summary,
-      structured: displayStructured,
-      tags: currentAiData.tags || initialNote.tags,
-      updatedAt: Date.now(),
-      syncStatus: 'local'
-    };
-    downloadAsTxt(currentNote);
   };
 
   const hasAnyStructure = displayStructured.tasks.length > 0 || 
@@ -160,113 +128,73 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
                           displayStructured.important.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <header className="flex items-center justify-between px-4 py-3 border-b border-border/10 bg-background/80 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-1">
+    <div className="fixed inset-0 z-50 bg-background flex flex-col animate-in fade-in slide-in-from-bottom-6 duration-500">
+      <header className="flex items-center justify-between px-6 py-5 bg-background/80 backdrop-blur-xl shrink-0">
+        <div className="flex items-center gap-3">
           <button 
             onClick={handleBack}
-            className="p-2 -ml-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-primary"
-            aria-label="Back to notes"
+            className="p-3 -ml-3 rounded-full hover:bg-secondary/50 active:scale-90 transition-all text-primary"
+            aria-label="Return"
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="w-7 h-7" />
           </button>
           
-          <div className="flex items-center gap-0.5">
-            <button 
-              onClick={handleCopy}
-              disabled={!content.trim()}
-              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-20"
-              title="Copy text"
-            >
-              <Copy className="w-4 h-4" />
-            </button>
-            <button 
-              onClick={handleShare}
-              disabled={!content.trim()}
-              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-20"
-              title="Share note"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-            <button 
-              onClick={handleExport}
-              disabled={!content.trim()}
-              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-20"
-              title="Export as TXT"
-            >
-              <FileDown className="w-4 h-4" />
-            </button>
+          <div className="flex items-center gap-1 opacity-60">
+            <button onClick={handleCopy} className="p-2.5 rounded-xl hover:bg-secondary transition-all soft-press"><Copy className="w-4.5 h-4.5" /></button>
+            <button onClick={() => shareNote({ ...initialNote, content })} className="p-2.5 rounded-xl hover:bg-secondary transition-all soft-press"><Share2 className="w-4.5 h-4.5" /></button>
           </div>
         </div>
         
-        <div className="flex items-center gap-2 h-8">
-          {currentAiData.aiEnhanced && (
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-accent/10 text-accent rounded-full border border-accent/20">
-              <Sparkles className="w-3 h-3" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">AI Enhanced</span>
+        <div className="flex items-center gap-3 h-10">
+          {showSaved ? (
+            <div className="flex items-center gap-2 px-4 py-1.5 bg-primary/5 text-primary rounded-full animate-in fade-in slide-in-from-top-2 duration-500">
+              <CheckCircle2 className="w-4 h-4" />
+              <span className="text-xs font-bold uppercase tracking-wider">Saved quietly</span>
             </div>
-          )}
-          {isSaving ? (
-            <div className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span className="text-xs font-medium">Saving...</span>
-            </div>
-          ) : showSaved ? (
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary rounded-full animate-in fade-in slide-in-from-top-1 duration-300">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span className="text-xs font-medium">Saved</span>
+          ) : isSaving ? (
+            <div className="flex items-center gap-2 px-4 py-1.5 text-muted-foreground/40">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span className="text-xs font-bold">Saving...</span>
             </div>
           ) : null}
         </div>
       </header>
 
       <main className="flex-1 overflow-hidden flex flex-col md:flex-row">
-        <div className="flex-1 flex flex-col relative">
+        <div className="flex-1 flex flex-col relative px-8 py-4">
           <textarea
             ref={textareaRef}
             value={content}
             onChange={handleChange}
-            placeholder="Start typing your brilliance..."
-            className="flex-1 w-full bg-transparent p-6 text-lg md:text-xl font-medium resize-none outline-none editor-textarea leading-relaxed text-foreground placeholder:text-muted-foreground/30"
+            placeholder="What's on your mind?"
+            className="flex-1 w-full bg-transparent text-xl md:text-2xl font-medium resize-none outline-none editor-textarea leading-relaxed text-foreground placeholder:text-muted-foreground/20"
             spellCheck="false"
           />
         </div>
 
-        <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-border/10 bg-secondary/20 backdrop-blur-sm p-6 overflow-y-auto max-h-[45vh] md:max-h-full">
-          <div className="flex flex-col gap-6">
+        <aside className="w-full md:w-[22rem] bg-secondary/10 backdrop-blur-sm p-10 overflow-y-auto max-h-[50vh] md:max-h-full border-t md:border-t-0 md:border-l border-border/10">
+          <div className="flex flex-col gap-10">
             <button
               onClick={handleEnhanceWithAI}
               disabled={isEnhancing || !content.trim()}
               className={cn(
-                "w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm transition-all duration-300",
+                "w-full flex items-center justify-center gap-3 py-5 rounded-[1.75rem] font-bold text-sm transition-all duration-300 soft-press",
                 isEnhancing 
-                  ? "bg-secondary text-muted-foreground" 
-                  : "bg-primary text-white shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+                  ? "bg-secondary text-muted-foreground/40" 
+                  : "bg-primary text-white shadow-xl shadow-primary/10 hover:shadow-primary/20"
               )}
             >
-              {isEnhancing ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Enhancing...
-                </>
-              ) : (
-                <>
-                  <Wand2 className="w-4 h-4" />
-                  Enhance with AI
-                </>
-              )}
+              {isEnhancing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Wand2 className="w-5 h-5" />}
+              {isEnhancing ? "Listening..." : "Give it structure"}
             </button>
 
             {currentAiData.tags && currentAiData.tags.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-muted-foreground/50">
-                  <Tag className="w-3.5 h-3.5" />
-                  <h3 className="text-[10px] font-bold uppercase tracking-widest">Tags</h3>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
+              <div className="space-y-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/30">Context</h3>
+                <div className="flex flex-wrap gap-2">
                   {currentAiData.tags.map(tag => (
-                    <span key={tag} className="px-2.5 py-1 bg-background rounded-full border text-[10px] font-bold text-muted-foreground/70 uppercase">
-                      #{tag}
+                    <span key={tag} className="px-4 py-1.5 bg-background/50 rounded-full border border-border/5 text-[11px] font-bold text-muted-foreground/60">
+                      #{tag.toLowerCase()}
                     </span>
                   ))}
                 </div>
@@ -274,22 +202,22 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
             )}
 
             {hasAnyStructure && (
-              <div className="space-y-8 animate-in fade-in duration-500">
-                <div className="flex items-center gap-2 text-primary/60">
+              <div className="space-y-10 animate-in fade-in duration-700">
+                <div className="flex items-center gap-3 opacity-30">
                   <Sparkles className="w-4 h-4" />
-                  <h2 className="text-[10px] font-bold uppercase tracking-widest">Smart Structure</h2>
+                  <h2 className="text-[11px] font-bold uppercase tracking-[0.2em]">Insights</h2>
                 </div>
 
-                <div className="space-y-8 pb-10">
+                <div className="space-y-10 pb-16">
                   {displayStructured.tasks.length > 0 && (
-                    <section className="space-y-3">
-                      <div className="flex items-center gap-2 text-primary">
+                    <section className="space-y-4">
+                      <div className="flex items-center gap-2 text-primary/70">
                         <CheckCircle2 className="w-4 h-4" />
-                        <h3 className="text-sm font-bold uppercase tracking-tight">Tasks</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-tight">Intentions</h3>
                       </div>
-                      <ul className="space-y-2">
+                      <ul className="space-y-3">
                         {displayStructured.tasks.map((task, i) => (
-                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-primary/40 before:rounded-full">
+                          <li key={i} className="text-base text-foreground/70 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-[10px] before:w-1.5 before:h-1.5 before:bg-primary/20 before:rounded-full">
                             {task}
                           </li>
                         ))}
@@ -297,48 +225,16 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
                     </section>
                   )}
 
-                  {displayStructured.expenses.length > 0 && (
-                    <section className="space-y-3">
-                      <div className="flex items-center gap-2 text-emerald-600">
-                        <Banknote className="w-4 h-4" />
-                        <h3 className="text-sm font-bold uppercase tracking-tight">Expenses</h3>
-                      </div>
-                      <ul className="space-y-2">
-                        {displayStructured.expenses.map((expense, i) => (
-                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-emerald-400 before:rounded-full">
-                            {expense}
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  )}
-
                   {displayStructured.ideas.length > 0 && (
-                    <section className="space-y-3">
-                      <div className="flex items-center gap-2 text-amber-600">
+                    <section className="space-y-4">
+                      <div className="flex items-center gap-2 text-amber-600/70">
                         <Lightbulb className="w-4 h-4" />
-                        <h3 className="text-sm font-bold uppercase tracking-tight">Ideas</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-tight">Sparks</h3>
                       </div>
-                      <ul className="space-y-2">
+                      <ul className="space-y-3">
                         {displayStructured.ideas.map((idea, i) => (
-                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-amber-400 before:rounded-full">
+                          <li key={i} className="text-base text-foreground/70 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-[10px] before:w-1.5 before:h-1.5 before:bg-amber-400/20 before:rounded-full">
                             {idea}
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  )}
-
-                  {displayStructured.important.length > 0 && (
-                    <section className="space-y-3">
-                      <div className="flex items-center gap-2 text-rose-600">
-                        <AlertCircle className="w-4 h-4" />
-                        <h3 className="text-sm font-bold uppercase tracking-tight">Important</h3>
-                      </div>
-                      <ul className="space-y-2">
-                        {displayStructured.important.map((imp, i) => (
-                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-rose-400 before:rounded-full">
-                            {imp}
                           </li>
                         ))}
                       </ul>

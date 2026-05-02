@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from 'react';
@@ -12,7 +11,8 @@ import {
   NotebookPen,
   ChevronRight,
   Cloud,
-  Sparkles
+  Sparkles,
+  Heart
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { noteService } from '@/lib/note-service';
@@ -37,104 +37,67 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export function ProfileView() {
-  const handleExportAll = () => {
-    toast({
-      title: "Data Export",
-      description: "Generating export file...",
-    });
-    // In a full implementation, this would zip all notes
-  };
-
   const handleDeleteAllLocalData = async () => {
     try {
       await noteService.clearAllNotes();
       toast({
-        title: "Data Purged",
-        description: "All local notes have been removed.",
+        title: "Mind cleared",
+        description: "Your local thoughts have been removed.",
       });
       window.location.reload();
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to delete local data.",
+        description: "Failed to clear data.",
       });
     }
   };
 
   return (
-    <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-32">
+    <div className="flex flex-col gap-12 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-36">
       {/* Header Branding */}
-      <div className="flex flex-col items-center gap-4 text-center py-4">
-        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-xl shadow-primary/20">
+      <div className="flex flex-col items-center gap-6 text-center py-8">
+        <div className="w-20 h-20 bg-primary rounded-[2rem] rotate-6 flex items-center justify-center shadow-2xl shadow-primary/20">
           <NotebookPen className="text-white w-10 h-10" />
         </div>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">NeuroNote AI</h1>
-          <p className="text-sm text-muted-foreground font-medium">Capture thoughts. Find structure.</p>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">NeuroNote AI</h1>
+          <p className="text-base text-muted-foreground font-medium italic opacity-60">A quiet space for your mind.</p>
         </div>
       </div>
 
       {/* App Status Card */}
-      <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm note-card-shadow">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center border border-border/50">
-            <Shield className="text-primary w-6 h-6" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Privacy First</span>
-            <span className="text-lg font-bold text-foreground">Local Discovery Mode</span>
-          </div>
+      <div className="bg-card border border-border/20 rounded-[2.5rem] p-8 shadow-sm note-card-shadow text-center">
+        <div className="w-14 h-14 bg-primary/5 rounded-full flex items-center justify-center mx-auto mb-6">
+          <Shield className="text-primary/40 w-7 h-7" />
         </div>
-        
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Your notes are saved exclusively on this device. NeuroNote AI uses local intelligence to structure your thoughts while keeping your data private and offline.
+        <h2 className="text-xl font-bold text-foreground mb-3">Your thoughts are private</h2>
+        <p className="text-base text-muted-foreground/80 leading-relaxed max-w-xs mx-auto italic">
+          Everything you write stays safely on this device. We believe your ideas deserve a sanctuary.
         </p>
       </div>
 
-      {/* Future Roadmap Section */}
-      <div className="flex flex-col gap-3 px-2">
-        <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Next Generation</h3>
-        <div className="bg-secondary/30 border border-border/50 rounded-2xl p-5 flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <Cloud className="w-5 h-5 text-muted-foreground/40" />
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-foreground/60">Cloud Ecosystem</span>
-              <p className="text-[10px] text-muted-foreground">Secure sync and backup across devices is being prepared for a future release.</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-muted-foreground/40" />
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-foreground/60">Pro Insights</span>
-              <p className="text-[10px] text-muted-foreground">Deep behavioral analysis and advanced AI agents are currently in development.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Legal & Data Section */}
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3">
-          <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-2">Legal & Data</h3>
-          <div className="bg-card border border-border/50 rounded-3xl overflow-hidden shadow-sm">
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <h3 className="text-[11px] font-bold text-muted-foreground/30 uppercase tracking-[0.2em] px-4">Sanctuary Rules</h3>
+          <div className="bg-card border border-border/20 rounded-[2.5rem] overflow-hidden shadow-sm">
             {/* Privacy Policy */}
             <Dialog>
               <DialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10 text-left">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-primary/10 rounded-xl">
-                      <Shield className="w-5 h-5 text-primary" />
-                    </div>
-                    <span className="font-bold text-sm">Privacy Policy</span>
+                <button className="flex items-center justify-between w-full p-6 hover:bg-secondary/30 transition-colors border-b border-border/10 text-left soft-press">
+                  <div className="flex items-center gap-4">
+                    <Shield className="w-5 h-5 text-primary/40" />
+                    <span className="font-bold text-base">Privacy</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/30" />
                 </button>
               </DialogTrigger>
-              <DialogContent className="rounded-3xl max-w-[90vw] md:max-w-lg">
+              <DialogContent className="rounded-[2.5rem] max-w-[90vw] md:max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Privacy Policy</DialogTitle>
-                  <DialogDescription className="text-sm leading-relaxed pt-4 text-foreground/80">
+                  <DialogTitle>Our promise</DialogTitle>
+                  <DialogDescription className="text-base leading-relaxed pt-4 text-foreground/80 italic">
                     NeuroNote AI stores your notes locally on your device. AI enhancement is a client-side request and processes only when you explicitly choose to enhance a note. We do not sell your data. Your privacy is our priority.
                   </DialogDescription>
                 </DialogHeader>
@@ -144,44 +107,19 @@ export function ProfileView() {
             {/* Terms of Use */}
             <Dialog>
               <DialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10 text-left">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-accent/10 rounded-xl">
-                      <FileText className="w-5 h-5 text-accent" />
-                    </div>
-                    <span className="font-bold text-sm">Terms of Use</span>
+                <button className="flex items-center justify-between w-full p-6 hover:bg-secondary/30 transition-colors border-b border-border/10 text-left soft-press">
+                  <div className="flex items-center gap-4">
+                    <FileText className="w-5 h-5 text-accent/40" />
+                    <span className="font-bold text-base">Responsibility</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  <ChevronRight className="w-4 h-4 text-muted-foreground/30" />
                 </button>
               </DialogTrigger>
-              <DialogContent className="rounded-3xl max-w-[90vw] md:max-w-lg">
+              <DialogContent className="rounded-[2.5rem] max-w-[90vw] md:max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Terms of Use</DialogTitle>
-                  <DialogDescription className="text-sm leading-relaxed pt-4 text-foreground/80">
+                  <DialogTitle>Usage</DialogTitle>
+                  <DialogDescription className="text-base leading-relaxed pt-4 text-foreground/80 italic">
                     By using NeuroNote AI, you are responsible for the notes you create. This app is provided as a productivity tool and should not be used to store highly sensitive information without manual backup.
-                  </DialogDescription>
-                </DialogHeader>
-              </DialogContent>
-            </Dialog>
-
-            {/* Data Management Info */}
-            <Dialog>
-              <DialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10 text-left">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-amber-50 rounded-xl">
-                      <Info className="w-5 h-5 text-amber-600" />
-                    </div>
-                    <span className="font-bold text-sm">Data & Account Info</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                </button>
-              </DialogTrigger>
-              <DialogContent className="rounded-3xl max-w-[90vw] md:max-w-lg">
-                <DialogHeader>
-                  <DialogTitle>Data & Account Information</DialogTitle>
-                  <DialogDescription className="text-sm leading-relaxed pt-4 text-foreground/80">
-                    Current Version: 1.0.0. All data is stored in your device's secure local storage. Account registration is not required for the current version. You can clear all data using the "Purge Device Data" option.
                   </DialogDescription>
                 </DialogHeader>
               </DialogContent>
@@ -190,33 +128,31 @@ export function ProfileView() {
             {/* Delete Local Data (Destructive) */}
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-destructive/5 transition-colors group text-left">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-destructive/10 rounded-xl">
-                      <Trash2 className="w-5 h-5 text-destructive" />
-                    </div>
-                    <span className="font-bold text-sm text-destructive">Purge Device Data</span>
+                <button className="flex items-center justify-between w-full p-6 hover:bg-destructive/5 group text-left transition-colors soft-press">
+                  <div className="flex items-center gap-4">
+                    <Trash2 className="w-5 h-5 text-destructive/40 group-hover:text-destructive" />
+                    <span className="font-bold text-base text-destructive/60 group-hover:text-destructive">Let everything go</span>
                   </div>
-                  <AlertTriangle className="w-4 h-4 text-destructive/40 group-hover:text-destructive transition-colors" />
+                  <AlertTriangle className="w-4 h-4 text-destructive/20" />
                 </button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-3xl max-w-[90vw] md:max-w-md">
+              <AlertDialogContent className="rounded-[2.5rem] max-w-[90vw] md:max-w-md">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-destructive flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5" />
-                    Confirm Data Purge
+                  <AlertDialogTitle className="text-destructive flex items-center gap-3">
+                    <AlertTriangle className="w-6 h-6" />
+                    Clear your mind?
                   </AlertDialogTitle>
-                  <AlertDialogDescription className="text-sm leading-relaxed text-foreground/80">
-                    This action is <strong>irreversible</strong>. Every single note on this device will be permanently deleted. Are you absolutely sure?
+                  <AlertDialogDescription className="text-base leading-relaxed text-foreground/80 pt-2">
+                    This will permanently remove every single note on this device. This cannot be undone. Are you sure?
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <AlertDialogFooter className="gap-2 sm:gap-0">
-                  <AlertDialogCancel className="rounded-2xl border-border/50">Cancel</AlertDialogCancel>
+                <AlertDialogFooter className="gap-4 mt-6">
+                  <AlertDialogCancel className="rounded-[1.5rem] border-border/50">Keep them</AlertDialogCancel>
                   <AlertDialogAction 
                     onClick={handleDeleteAllLocalData}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-2xl"
+                    className="bg-destructive text-white hover:bg-destructive/90 rounded-[1.5rem]"
                   >
-                    Delete Everything
+                    Yes, clear everything
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -225,8 +161,9 @@ export function ProfileView() {
         </div>
       </div>
       
-      <div className="text-center">
-        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-[0.2em]">
+      <div className="flex flex-col items-center justify-center gap-2 opacity-30 italic">
+        <Heart className="w-4 h-4 text-primary fill-current" />
+        <p className="text-[11px] font-bold uppercase tracking-[0.3em]">
           Version 1.0.0
         </p>
       </div>
