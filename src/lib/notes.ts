@@ -25,10 +25,16 @@ export function getLocalNotes(): Note[] {
   if (!stored) return [];
   try {
     const parsed = JSON.parse(stored);
-    // Ensure back-compatibility for all fields
+    // Ensure back-compatibility for all fields and handle potential corrupted array
+    if (!Array.isArray(parsed)) return [];
+    
     return parsed.map((note: any) => ({
       ...note,
+      id: note.id || generateId(),
+      content: note.content || '',
       summary: note.summary || '',
+      createdAt: note.createdAt || Date.now(),
+      updatedAt: note.updatedAt || Date.now(),
       structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] }
     }));
   } catch (error) {

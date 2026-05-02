@@ -19,7 +19,9 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onDelete(note.id);
+    if (confirm('Are you sure you want to delete this note?')) {
+      onDelete(note.id);
+    }
   };
 
   const hasTasks = note.structured.tasks.length > 0;

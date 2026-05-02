@@ -5,7 +5,6 @@ import { Note } from '@/lib/notes';
 import { ChevronLeft, CheckCircle2, Loader2, Lightbulb, Banknote, AlertCircle, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { extractStructure } from '@/lib/extractor';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface NoteEditorProps {
   initialNote: Note;

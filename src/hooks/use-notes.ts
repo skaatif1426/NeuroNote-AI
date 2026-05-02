@@ -38,6 +38,7 @@ export function useNotes() {
       let newNotes: Note[];
 
       if (trimmedContent === '') {
+        // Automatically discard blank notes
         newNotes = prev.filter(n => n.id !== id);
       } else if (existingNoteIndex > -1) {
         const updatedNote = { 
