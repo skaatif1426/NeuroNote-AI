@@ -1,17 +1,19 @@
 "use client"
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNotes } from '@/hooks/use-notes';
 import { NoteCard } from '@/components/NoteCard';
 import { NoteEditor } from '@/components/NoteEditor';
 import { InsightsPanel } from '@/components/InsightsPanel';
 import { ProfileView } from '@/components/ProfileView';
-import { Plus, NotebookPen, Search, X, User, StickyNote } from 'lucide-react';
+import { Plus, NotebookPen, Search, X, User, StickyNote, Sparkles } from 'lucide-react';
 import { Note } from '@/lib/notes';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
+import { habitService, HabitStats } from '@/lib/habit-service';
+import { Button } from '@/components/ui/button';
 
 type ViewTab = 'notes' | 'profile';
 
@@ -20,6 +22,16 @@ export default function Home() {
   const [activeNote, setActiveNote] = useState<Note | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<ViewTab>('notes');
+  const [showFTUE, setShowFTUE] = useState(false);
+  const [habitStats, setHabitStats] = useState<HabitStats | null>(null);
+
+  useEffect(() => {
+    const stats = habitService.updateOnOpen();
+    setHabitStats(stats);
+    if (!stats.hasSeenFTUE && notes.length === 0) {
+      setShowFTUE(true);
+    }
+  }, [notes.length]);
 
   const filteredNotes = useMemo(() => {
     if (!searchQuery.trim()) return notes;
@@ -49,7 +61,11 @@ export default function Home() {
   const handleNewNote = useCallback(() => {
     const newNote = createNote();
     setActiveNote(newNote);
-  }, [createNote]);
+    if (showFTUE) {
+      setShowFTUE(false);
+      habitService.markFTUESeen();
+    }
+  }, [createNote, showFTUE]);
 
   const handleOpenNote = useCallback((id: string) => {
     const note = getNoteById(id);
@@ -66,8 +82,53 @@ export default function Home() {
     setSearchQuery('');
   }, []);
 
+  const reengagementMessage = useMemo(() => {
+    if (!habitStats) return "A quiet space for your mind.";
+    
+    const oneDayInMs = 24 * 60 * 60 * 1000;
+    const isInactive = Date.now() - habitStats.lastOpenedAt > oneDayInMs;
+    
+    if (isInactive) return "Got something on your mind?";
+    if (habitStats.totalNotesCreated >= 3) return "You’re building a thinking habit.";
+    return "Keep going.";
+  }, [habitStats]);
+
+  const emptyStateContent = useMemo(() => {
+    if (notes.length === 0) {
+      return {
+        title: "Your mind is clear",
+        subtitle: "Start with anything — a thought, a task, or an idea."
+      };
+    }
+    return {
+      title: "No matching thoughts",
+      subtitle: "Try looking for something else?"
+    };
+  }, [notes.length]);
+
   return (
     <main className="min-h-screen max-w-2xl mx-auto px-6 pt-16 pb-36 relative flex flex-col gap-12 bg-background">
+      {/* FTUE Overlay */}
+      {showFTUE && (
+        <div className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-md flex flex-col items-center justify-center p-12 text-center animate-in fade-in duration-700">
+          <div className="w-20 h-20 bg-primary rounded-[2rem] rotate-6 flex items-center justify-center shadow-2xl shadow-primary/20 mb-10">
+            <NotebookPen className="text-white w-10 h-10" />
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground mb-4">
+            Write anything. We’ll help you make sense of it.
+          </h2>
+          <p className="text-lg text-muted-foreground mb-12 italic">
+            No setup. Just start.
+          </p>
+          <Button 
+            onClick={handleNewNote}
+            className="w-full max-w-xs py-8 rounded-[2rem] text-lg font-bold shadow-xl shadow-primary/20"
+          >
+            Start writing
+          </Button>
+        </div>
+      )}
+
       {/* Header Area */}
       {activeTab === 'notes' && (
         <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-top-4 duration-700">
@@ -78,7 +139,9 @@ export default function Home() {
               </div>
               <h1 className="text-3xl font-bold tracking-tight text-foreground">NeuroNote AI</h1>
             </div>
-            <p className="text-muted-foreground font-medium text-sm ml-1 opacity-70 italic">A quiet space for your mind.</p>
+            <p className="text-muted-foreground font-medium text-sm ml-1 opacity-70 italic">
+              {reengagementMessage}
+            </p>
           </div>
 
           {/* Search Bar */}
@@ -136,10 +199,10 @@ export default function Home() {
                   <StickyNote className="text-primary/20 w-12 h-12" />
                 </div>
                 <h2 className="text-2xl font-semibold text-foreground mb-3">
-                  {searchQuery ? "No matching thoughts" : "Your mind is clear"}
+                  {emptyStateContent.title}
                 </h2>
-                <p className="text-muted-foreground max-w-[280px] leading-relaxed text-base">
-                  {searchQuery ? "Try looking for something else?" : "Every great idea starts with a single line. Capture one?"}
+                <p className="text-muted-foreground max-w-[280px] leading-relaxed text-base italic">
+                  {emptyStateContent.subtitle}
                 </p>
               </div>
             )}

@@ -6,13 +6,14 @@ export interface NoteStats {
   totalIdeas: number;
   totalExpenses: number;
   totalImportant: number;
+  dominantType: string;
 }
 
 /**
  * Calculates aggregate statistics from the user's collection of notes.
  */
 export function calculateNoteStats(notes: Note[]): NoteStats {
-  return notes.reduce(
+  const counts = notes.reduce(
     (acc, note) => {
       acc.totalNotes += 1;
       acc.totalTasks += note.structured.tasks.length;
@@ -29,4 +30,20 @@ export function calculateNoteStats(notes: Note[]): NoteStats {
       totalImportant: 0,
     }
   );
+
+  // Determine dominant type
+  const types = [
+    { name: 'Intentions', count: counts.totalTasks },
+    { name: 'Sparks', count: counts.totalIdeas },
+    { name: 'Flow', count: counts.totalExpenses },
+    { name: 'Critical', count: counts.totalImportant },
+  ];
+  
+  const dominant = types.sort((a, b) => b.count - a.count)[0];
+  const dominantType = dominant.count > 0 ? dominant.name : 'Thinking';
+
+  return {
+    ...counts,
+    dominantType
+  };
 }

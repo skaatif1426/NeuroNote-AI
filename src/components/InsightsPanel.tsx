@@ -2,9 +2,10 @@
 
 import { Note } from '@/lib/notes';
 import { calculateNoteStats } from '@/lib/stats';
-import { useMemo } from 'react';
-import { StickyNote, CheckCircle2, Lightbulb, Banknote, AlertCircle } from 'lucide-react';
+import { useMemo, useEffect, useState } from 'react';
+import { StickyNote, CheckCircle2, Lightbulb, Banknote, AlertCircle, Activity, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { habitService } from '@/lib/habit-service';
 
 interface InsightsPanelProps {
   notes: Note[];
@@ -13,6 +14,12 @@ interface InsightsPanelProps {
 
 export function InsightsPanel({ notes, className }: InsightsPanelProps) {
   const stats = useMemo(() => calculateNoteStats(notes), [notes]);
+  const [weeklyCount, setWeeklyCount] = useState(0);
+
+  useEffect(() => {
+    const habitStats = habitService.getStats();
+    setWeeklyCount(habitStats.notesThisWeek);
+  }, [notes]);
 
   if (notes.length === 0) return null;
 
@@ -26,12 +33,20 @@ export function InsightsPanel({ notes, className }: InsightsPanelProps) {
       border: 'border-primary/5'
     },
     {
-      label: 'Intentions',
-      value: stats.totalTasks,
-      icon: CheckCircle2,
-      color: 'text-primary',
-      bg: 'bg-primary/5',
-      border: 'border-primary/5'
+      label: 'Weekly Flow',
+      value: weeklyCount,
+      icon: Activity,
+      color: 'text-accent',
+      bg: 'bg-accent/5',
+      border: 'border-accent/5'
+    },
+    {
+      label: 'Focus',
+      value: stats.dominantType,
+      icon: Target,
+      color: 'text-emerald-600/70',
+      bg: 'bg-emerald-50/50',
+      border: 'border-emerald-100/20'
     },
     {
       label: 'Sparks',
@@ -40,14 +55,6 @@ export function InsightsPanel({ notes, className }: InsightsPanelProps) {
       color: 'text-amber-600/70',
       bg: 'bg-amber-50/50',
       border: 'border-amber-100/20'
-    },
-    {
-      label: 'Flow',
-      value: stats.totalExpenses,
-      icon: Banknote,
-      color: 'text-emerald-600/70',
-      bg: 'bg-emerald-50/50',
-      border: 'border-emerald-100/20'
     },
     {
       label: 'Critical',
@@ -75,7 +82,7 @@ export function InsightsPanel({ notes, className }: InsightsPanelProps) {
               {item.label}
             </span>
           </div>
-          <span className={cn("text-2xl font-bold tracking-tight", item.color)}>
+          <span className={cn("text-xl font-bold tracking-tight truncate", item.color)}>
             {item.value}
           </span>
         </div>
