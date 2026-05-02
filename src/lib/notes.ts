@@ -12,6 +12,8 @@ export interface Note {
   createdAt: number;
   updatedAt: number;
   structured: StructuredData;
+  tags?: string[];
+  aiEnhanced?: boolean;
 }
 
 const STORAGE_KEY = 'neuronote_data';
@@ -25,7 +27,6 @@ export function getLocalNotes(): Note[] {
   if (!stored) return [];
   try {
     const parsed = JSON.parse(stored);
-    // Ensure back-compatibility for all fields and handle potential corrupted array
     if (!Array.isArray(parsed)) return [];
     
     return parsed.map((note: any) => ({
@@ -35,10 +36,11 @@ export function getLocalNotes(): Note[] {
       summary: note.summary || '',
       createdAt: note.createdAt || Date.now(),
       updatedAt: note.updatedAt || Date.now(),
-      structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] }
+      structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] },
+      tags: note.tags || [],
+      aiEnhanced: !!note.aiEnhanced
     }));
   } catch (error) {
-    console.error('Failed to parse notes from storage:', error);
     return [];
   }
 }

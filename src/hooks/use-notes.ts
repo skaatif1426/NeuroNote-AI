@@ -23,22 +23,27 @@ export function useNotes() {
       summary: '',
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      structured: { tasks: [], ideas: [], expenses: [], important: [] }
+      structured: { tasks: [], ideas: [], expenses: [], important: [] },
+      tags: [],
+      aiEnhanced: false
     };
     return newNote;
   }, []);
 
-  const updateNote = useCallback((id: string, content: string) => {
+  const updateNote = useCallback((id: string, content: string, aiData?: Partial<Note>) => {
     setNotes((prev) => {
       const trimmedContent = content.trim();
       const existingNoteIndex = prev.findIndex(n => n.id === id);
-      const structured = extractStructure(content);
-      const summary = generateSummary(content);
+      
+      // If we have AI data, we use it. Otherwise, we use rule-based logic.
+      const structured = aiData?.structured || extractStructure(content);
+      const summary = aiData?.summary || generateSummary(content);
+      const tags = aiData?.tags || (existingNoteIndex > -1 ? prev[existingNoteIndex].tags : []);
+      const aiEnhanced = aiData?.aiEnhanced ?? (existingNoteIndex > -1 ? prev[existingNoteIndex].aiEnhanced : false);
       
       let newNotes: Note[];
 
-      if (trimmedContent === '') {
-        // Automatically discard blank notes
+      if (trimmedContent === '' && !aiData) {
         newNotes = prev.filter(n => n.id !== id);
       } else if (existingNoteIndex > -1) {
         const updatedNote = { 
@@ -46,6 +51,8 @@ export function useNotes() {
           content, 
           summary,
           structured,
+          tags,
+          aiEnhanced,
           updatedAt: Date.now() 
         };
         const others = prev.filter(n => n.id !== id);
@@ -57,7 +64,9 @@ export function useNotes() {
           summary,
           createdAt: Date.now(),
           updatedAt: Date.now(),
-          structured
+          structured,
+          tags,
+          aiEnhanced
         };
         newNotes = [newNote, ...prev];
       }

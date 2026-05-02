@@ -2,26 +2,39 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Note } from '@/lib/notes';
-import { ChevronLeft, CheckCircle2, Loader2, Lightbulb, Banknote, AlertCircle, Sparkles } from 'lucide-react';
+import { ChevronLeft, CheckCircle2, Loader2, Lightbulb, Banknote, AlertCircle, Sparkles, Wand2, Tag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { extractStructure } from '@/lib/extractor';
+import { enhanceNote } from '@/ai/flows/enhance-note-flow';
+import { toast } from '@/hooks/use-toast';
 
 interface NoteEditorProps {
   initialNote: Note;
-  onSave: (id: string, content: string) => void;
+  onSave: (id: string, content: string, aiData?: Partial<Note>) => void;
   onBack: () => void;
 }
 
 export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
   const [content, setContent] = useState(initialNote.content);
   const [isSaving, setIsSaving] = useState(false);
+  const [isEnhancing, setIsEnhancing] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
+  
+  // These track AI-specific metadata locally during editing
+  const [currentAiData, setCurrentAiData] = useState<Partial<Note>>({
+    structured: initialNote.structured,
+    summary: initialNote.summary,
+    tags: initialNote.tags,
+    aiEnhanced: initialNote.aiEnhanced
+  });
+
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const lastSavedContent = useRef(initialNote.content);
 
-  // Re-calculate structured data locally for instant UI feedback
-  const structured = useMemo(() => extractStructure(content), [content]);
+  // Rule-based structure for real-time feedback (unless AI has just enhanced it)
+  const ruleBasedStructure = useMemo(() => extractStructure(content), [content]);
+  const displayStructured = currentAiData.aiEnhanced ? currentAiData.structured! : ruleBasedStructure;
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -29,13 +42,12 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     }
   }, []);
 
-  const triggerSave = useCallback((newContent: string) => {
+  const triggerSave = useCallback((newContent: string, aiData?: Partial<Note>) => {
     const trimmed = newContent.trim();
-    if (trimmed !== lastSavedContent.current) {
+    if (trimmed !== lastSavedContent.current || aiData) {
       setIsSaving(true);
-      onSave(initialNote.id, newContent);
+      onSave(initialNote.id, newContent, aiData);
       lastSavedContent.current = newContent;
-      
       setIsSaving(false);
       setShowSaved(true);
       setTimeout(() => setShowSaved(false), 2000);
@@ -46,24 +58,66 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     const value = e.target.value;
     setContent(value);
 
+    // If user edits text after AI enhancement, we clear the AI-enhanced flag 
+    // to allow rule-based extraction to take over again for accuracy
+    if (currentAiData.aiEnhanced) {
+      setCurrentAiData(prev => ({ ...prev, aiEnhanced: false }));
+    }
+
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       triggerSave(value);
     }, 600);
   };
 
+  const handleEnhanceWithAI = async () => {
+    if (!content.trim()) return;
+    
+    setIsEnhancing(true);
+    try {
+      const result = await enhanceNote({ content });
+      const aiNoteData: Partial<Note> = {
+        summary: result.summary,
+        structured: {
+          tasks: result.tasks,
+          ideas: result.ideas,
+          expenses: result.expenses,
+          important: result.important,
+        },
+        tags: result.tags,
+        aiEnhanced: true
+      };
+      
+      setCurrentAiData(aiNoteData);
+      triggerSave(content, aiNoteData);
+      
+      toast({
+        title: "Enhancement Complete",
+        description: "AI has organized your thoughts.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "AI Enhancement Failed",
+        description: "AI enhancement is unavailable right now. Your note is still saved locally.",
+      });
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
   const handleBack = () => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     if (content !== lastSavedContent.current) {
-      onSave(initialNote.id, content);
+      onSave(initialNote.id, content, currentAiData.aiEnhanced ? currentAiData : undefined);
     }
     onBack();
   };
 
-  const hasAnyStructure = structured.tasks.length > 0 || 
-                          structured.ideas.length > 0 || 
-                          structured.expenses.length > 0 || 
-                          structured.important.length > 0;
+  const hasAnyStructure = displayStructured.tasks.length > 0 || 
+                          displayStructured.ideas.length > 0 || 
+                          displayStructured.expenses.length > 0 || 
+                          displayStructured.important.length > 0;
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-300">
@@ -77,6 +131,12 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
         </button>
         
         <div className="flex items-center gap-2 h-8">
+          {currentAiData.aiEnhanced && (
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-accent/10 text-accent rounded-full border border-accent/20">
+              <Sparkles className="w-3 h-3" />
+              <span className="text-[10px] font-bold uppercase tracking-wider">AI Enhanced</span>
+            </div>
+          )}
           {isSaving ? (
             <div className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -103,80 +163,123 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
           />
         </div>
 
-        {hasAnyStructure && (
-          <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-border/10 bg-secondary/30 backdrop-blur-sm p-6 overflow-y-auto max-h-[40vh] md:max-h-full">
-            <div className="flex items-center gap-2 mb-6 text-primary">
-              <Sparkles className="w-4 h-4" />
-              <h2 className="text-xs font-bold uppercase tracking-widest">Smart Structure</h2>
-            </div>
-
-            <div className="space-y-8">
-              {structured.tasks.length > 0 && (
-                <section className="space-y-3">
-                  <div className="flex items-center gap-2 text-primary">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <h3 className="text-sm font-semibold">Tasks</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {structured.tasks.map((task, i) => (
-                      <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-primary/40 before:rounded-full">
-                        {task}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+        <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-border/10 bg-secondary/30 backdrop-blur-sm p-6 overflow-y-auto max-h-[50vh] md:max-h-full">
+          <div className="flex flex-col gap-6">
+            <button
+              onClick={handleEnhanceWithAI}
+              disabled={isEnhancing || !content.trim()}
+              className={cn(
+                "w-full flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm transition-all duration-300",
+                isEnhancing 
+                  ? "bg-secondary text-muted-foreground" 
+                  : "bg-primary text-white shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95"
               )}
-
-              {structured.expenses.length > 0 && (
-                <section className="space-y-3">
-                  <div className="flex items-center gap-2 text-emerald-600">
-                    <Banknote className="w-4 h-4" />
-                    <h3 className="text-sm font-semibold">Expenses</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {structured.expenses.map((expense, i) => (
-                      <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-emerald-400 before:rounded-full">
-                        {expense}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+            >
+              {isEnhancing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Enhancing...
+                </>
+              ) : (
+                <>
+                  <Wand2 className="w-4 h-4" />
+                  Enhance with AI
+                </>
               )}
+            </button>
 
-              {structured.ideas.length > 0 && (
-                <section className="space-y-3">
-                  <div className="flex items-center gap-2 text-amber-600">
-                    <Lightbulb className="w-4 h-4" />
-                    <h3 className="text-sm font-semibold">Ideas</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {structured.ideas.map((idea, i) => (
-                      <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-amber-400 before:rounded-full">
-                        {idea}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+            {currentAiData.tags && currentAiData.tags.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-muted-foreground/70">
+                  <Tag className="w-3.5 h-3.5" />
+                  <h3 className="text-[10px] font-bold uppercase tracking-widest">Tags</h3>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {currentAiData.tags.map(tag => (
+                    <span key={tag} className="px-2 py-0.5 bg-background rounded-full border text-[10px] font-medium text-muted-foreground uppercase">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
-              {structured.important.length > 0 && (
-                <section className="space-y-3">
-                  <div className="flex items-center gap-2 text-rose-600">
-                    <AlertCircle className="w-4 h-4" />
-                    <h3 className="text-sm font-semibold">Important</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {structured.important.map((imp, i) => (
-                      <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-rose-400 before:rounded-full">
-                        {imp}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-          </aside>
-        )}
+            {hasAnyStructure && (
+              <div className="space-y-8 animate-in fade-in duration-500">
+                <div className="flex items-center gap-2 text-primary">
+                  <Sparkles className="w-4 h-4" />
+                  <h2 className="text-xs font-bold uppercase tracking-widest">Smart Structure</h2>
+                </div>
+
+                <div className="space-y-8">
+                  {displayStructured.tasks.length > 0 && (
+                    <section className="space-y-3">
+                      <div className="flex items-center gap-2 text-primary">
+                        <CheckCircle2 className="w-4 h-4" />
+                        <h3 className="text-sm font-semibold">Tasks</h3>
+                      </div>
+                      <ul className="space-y-2">
+                        {displayStructured.tasks.map((task, i) => (
+                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-primary/40 before:rounded-full">
+                            {task}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {displayStructured.expenses.length > 0 && (
+                    <section className="space-y-3">
+                      <div className="flex items-center gap-2 text-emerald-600">
+                        <Banknote className="w-4 h-4" />
+                        <h3 className="text-sm font-semibold">Expenses</h3>
+                      </div>
+                      <ul className="space-y-2">
+                        {displayStructured.expenses.map((expense, i) => (
+                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-emerald-400 before:rounded-full">
+                            {expense}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {displayStructured.ideas.length > 0 && (
+                    <section className="space-y-3">
+                      <div className="flex items-center gap-2 text-amber-600">
+                        <Lightbulb className="w-4 h-4" />
+                        <h3 className="text-sm font-semibold">Ideas</h3>
+                      </div>
+                      <ul className="space-y-2">
+                        {displayStructured.ideas.map((idea, i) => (
+                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-amber-400 before:rounded-full">
+                            {idea}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {displayStructured.important.length > 0 && (
+                    <section className="space-y-3">
+                      <div className="flex items-center gap-2 text-rose-600">
+                        <AlertCircle className="w-4 h-4" />
+                        <h3 className="text-sm font-semibold">Important</h3>
+                      </div>
+                      <ul className="space-y-2">
+                        {displayStructured.important.map((imp, i) => (
+                          <li key={i} className="text-sm text-foreground/80 leading-relaxed pl-6 relative before:absolute before:left-1 before:top-2 before:w-1.5 before:h-1.5 before:bg-rose-400 before:rounded-full">
+                            {imp}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
       </main>
     </div>
   );

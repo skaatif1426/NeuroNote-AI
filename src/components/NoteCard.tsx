@@ -2,7 +2,7 @@
 
 import { Note } from '@/lib/notes';
 import { formatDistanceToNow } from 'date-fns';
-import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle } from 'lucide-react';
+import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle, Sparkles } from 'lucide-react';
 
 interface NoteCardProps {
   note: Note;
@@ -32,11 +32,17 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
   return (
     <div 
       onClick={() => onClick(note.id)}
-      className="group relative bg-card border border-border/50 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:scale-[1.01] hover:border-primary/30 active:scale-95 note-card-shadow"
+      className="group relative bg-card border border-border/50 rounded-2xl p-5 cursor-pointer transition-all duration-200 hover:scale-[1.01] hover:border-primary/30 active:scale-95 note-card-shadow overflow-hidden"
     >
+      {note.aiEnhanced && (
+        <div className="absolute top-0 right-0 p-1.5 bg-accent/10 rounded-bl-xl border-l border-b border-accent/20">
+          <Sparkles className="w-3 h-3 text-accent" />
+        </div>
+      )}
+
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+          <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
             {title}
           </h3>
           <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10">
@@ -69,6 +75,11 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
               URGENT
             </div>
           )}
+          {note.tags && note.tags.slice(0, 2).map(tag => (
+            <div key={tag} className="text-[10px] font-bold text-muted-foreground/60 bg-secondary px-2 py-0.5 rounded-full border border-border/50">
+              #{tag.toUpperCase()}
+            </div>
+          ))}
         </div>
 
         <div className="flex items-center justify-between">
@@ -80,7 +91,7 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
 
       <button
         onClick={handleDelete}
-        className="absolute top-4 right-4 p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-destructive/10 text-destructive transition-all duration-200 z-10"
+        className="absolute bottom-4 right-4 p-2 rounded-full opacity-0 group-hover:opacity-100 hover:bg-destructive/10 text-destructive transition-all duration-200 z-10"
         aria-label="Delete note"
       >
         <Trash2 className="w-4 h-4" />
