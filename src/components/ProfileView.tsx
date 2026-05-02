@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react';
-import { User, Shield, FileText, Download, ShieldAlert, LogIn, LogOut, ChevronRight, NotebookPen, BadgeCheck } from 'lucide-react';
+import { User, Shield, FileText, Download, ShieldAlert, LogIn, LogOut, ChevronRight, NotebookPen, BadgeCheck, CloudOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthForms } from './AuthForms';
 import { toast } from '@/hooks/use-toast';
@@ -39,7 +39,7 @@ export function ProfileView() {
         </div>
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">NeuroNote AI</h1>
-          <p className="text-sm text-muted-foreground">Version 1.0.0 • Mock Auth Ready</p>
+          <p className="text-sm text-muted-foreground">Version 1.1.0 • Service Ready</p>
         </div>
       </div>
 
@@ -62,7 +62,7 @@ export function ProfileView() {
         
         <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
           {isAuthenticated 
-            ? "You are using a mock account. Cloud synchronization is the next step in our roadmap to keep your thoughts safe across devices."
+            ? "Your account is active. Cloud synchronization is being prepared to keep your notes safe across all your devices."
             : "Your notes are currently saved only on this device. Sign in to prepare for cloud sync and secure your data foundation."}
         </p>
 
@@ -87,15 +87,18 @@ export function ProfileView() {
               Sign In / Create Account
             </Button>
           )}
-          
-          {!isAuthenticated && (
-            <button 
-              onClick={() => setShowAuth(true)}
-              className="text-xs text-muted-foreground hover:text-primary transition-colors py-2 font-medium"
-            >
-              Forgot password?
-            </button>
-          )}
+        </div>
+      </div>
+
+      {/* Sync Status Section */}
+      <div className="flex flex-col gap-3 px-2">
+        <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Cloud Sync</h3>
+        <div className="bg-secondary/30 border border-border/50 rounded-2xl p-4 flex items-center gap-3">
+          <CloudOff className="w-5 h-5 text-muted-foreground/60" />
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-foreground">Sync Not Connected</span>
+            <p className="text-[10px] text-muted-foreground">Your notes are saved locally on this device.</p>
+          </div>
         </div>
       </div>
 
@@ -124,7 +127,6 @@ export function ProfileView() {
                 <span className="font-bold text-sm">Privacy Focused</span>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Your notes are private. AI enhancement only processes text when you explicitly choose to "Enhance". 
-                  Mock auth data is stored locally.
                 </p>
               </div>
             </div>

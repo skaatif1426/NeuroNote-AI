@@ -1,3 +1,5 @@
+export type SyncStatus = 'local' | 'pending' | 'synced' | 'failed';
+
 export interface StructuredData {
   tasks: string[];
   ideas: string[];
@@ -14,12 +16,14 @@ export interface Note {
   structured: StructuredData;
   tags?: string[];
   aiEnhanced?: boolean;
+  syncStatus: SyncStatus;
 }
 
 const STORAGE_KEY = 'neuronote_data';
 
 /**
  * Retrieves notes from localStorage. Returns an empty array if none found or during SSR.
+ * Includes migration logic for older note versions.
  */
 export function getLocalNotes(): Note[] {
   if (typeof window === 'undefined') return [];
@@ -31,14 +35,15 @@ export function getLocalNotes(): Note[] {
     
     return parsed.map((note: any) => ({
       ...note,
-      id: note.id || generateId(),
+      id: note.id || crypto.randomUUID(),
       content: note.content || '',
       summary: note.summary || '',
       createdAt: note.createdAt || Date.now(),
       updatedAt: note.updatedAt || Date.now(),
       structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] },
       tags: note.tags || [],
-      aiEnhanced: !!note.aiEnhanced
+      aiEnhanced: !!note.aiEnhanced,
+      syncStatus: note.syncStatus || 'local'
     }));
   } catch (error) {
     return [];

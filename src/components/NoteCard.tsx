@@ -2,7 +2,8 @@
 
 import { Note } from '@/lib/notes';
 import { formatDistanceToNow } from 'date-fns';
-import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle, Sparkles } from 'lucide-react';
+import { Trash2, CheckCircle2, Lightbulb, Banknote, AlertCircle, Sparkles, Cloud } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface NoteCardProps {
   note: Note;
@@ -42,9 +43,22 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
-            {title}
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
+              {title}
+            </h3>
+            {/* Sync Status Badge */}
+            <div className={cn(
+              "flex items-center gap-1 text-[9px] font-bold uppercase tracking-tighter px-1.5 py-0.5 rounded-md border shrink-0",
+              note.syncStatus === 'synced' ? "bg-emerald-50 text-emerald-600 border-emerald-100" :
+              note.syncStatus === 'pending' ? "bg-amber-50 text-amber-600 border-amber-100" :
+              note.syncStatus === 'failed' ? "bg-rose-50 text-rose-600 border-rose-100" :
+              "bg-secondary text-muted-foreground border-border/50"
+            )}>
+              {note.syncStatus === 'synced' && <Cloud className="w-2 h-2" />}
+              {note.syncStatus}
+            </div>
+          </div>
           <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10">
             {preview}
           </p>
@@ -59,7 +73,7 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
           )}
           {hasIdeas && (
             <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-              <Lightbulb className="w-2.5 h-2.5" />
+              < Lightbulb className="w-2.5 h-2.5" />
               IDEA
             </div>
           )}
