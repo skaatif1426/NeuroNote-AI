@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Note } from '@/lib/notes';
-import { ChevronLeft, CheckCircle2, Loader2, Lightbulb, Banknote, AlertCircle, Sparkles, Wand2, Tag } from 'lucide-react';
+import { ChevronLeft, CheckCircle2, Loader2, Lightbulb, Banknote, AlertCircle, Sparkles, Wand2, Tag, Share2, Copy, FileDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { extractStructure } from '@/lib/extractor';
 import { enhanceNote } from '@/ai/flows/enhance-note-flow';
 import { toast } from '@/hooks/use-toast';
+import { shareNote, copyToClipboard, downloadAsTxt } from '@/lib/export';
 
 interface NoteEditorProps {
   initialNote: Note;
@@ -20,7 +21,6 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   
-  // These track AI-specific metadata locally during editing
   const [currentAiData, setCurrentAiData] = useState<Partial<Note>>({
     structured: initialNote.structured,
     summary: initialNote.summary,
@@ -32,7 +32,6 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const lastSavedContent = useRef(initialNote.content);
 
-  // Rule-based structure for real-time feedback (unless AI has just enhanced it)
   const ruleBasedStructure = useMemo(() => extractStructure(content), [content]);
   const displayStructured = currentAiData.aiEnhanced ? currentAiData.structured! : ruleBasedStructure;
 
@@ -58,8 +57,6 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     const value = e.target.value;
     setContent(value);
 
-    // If user edits text after AI enhancement, we clear the AI-enhanced flag 
-    // to allow rule-based extraction to take over again for accuracy
     if (currentAiData.aiEnhanced) {
       setCurrentAiData(prev => ({ ...prev, aiEnhanced: false }));
     }
@@ -114,6 +111,43 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     onBack();
   };
 
+  const handleShare = () => {
+    if (!content.trim()) return;
+    const currentNote: Note = {
+      ...initialNote,
+      content,
+      summary: currentAiData.summary || initialNote.summary,
+      structured: displayStructured,
+      tags: currentAiData.tags || initialNote.tags,
+      updatedAt: Date.now()
+    };
+    shareNote(currentNote);
+  };
+
+  const handleCopy = async () => {
+    if (!content.trim()) return;
+    const success = await copyToClipboard(content);
+    if (success) {
+      toast({
+        title: "Copied",
+        description: "Note content copied to clipboard.",
+      });
+    }
+  };
+
+  const handleExport = () => {
+    if (!content.trim()) return;
+    const currentNote: Note = {
+      ...initialNote,
+      content,
+      summary: currentAiData.summary || initialNote.summary,
+      structured: displayStructured,
+      tags: currentAiData.tags || initialNote.tags,
+      updatedAt: Date.now()
+    };
+    downloadAsTxt(currentNote);
+  };
+
   const hasAnyStructure = displayStructured.tasks.length > 0 || 
                           displayStructured.ideas.length > 0 || 
                           displayStructured.expenses.length > 0 || 
@@ -122,13 +156,42 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-300">
       <header className="flex items-center justify-between px-4 py-3 border-b border-border/10 bg-background/80 backdrop-blur-md shrink-0">
-        <button 
-          onClick={handleBack}
-          className="p-2 -ml-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-primary"
-          aria-label="Back to notes"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button 
+            onClick={handleBack}
+            className="p-2 -ml-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-primary"
+            aria-label="Back to notes"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          
+          <div className="flex items-center gap-1">
+            <button 
+              onClick={handleCopy}
+              disabled={!content.trim()}
+              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-30"
+              title="Copy text"
+            >
+              <Copy className="w-4 h-4" />
+            </button>
+            <button 
+              onClick={handleShare}
+              disabled={!content.trim()}
+              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-30"
+              title="Share note"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
+            <button 
+              onClick={handleExport}
+              disabled={!content.trim()}
+              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-30"
+              title="Export as TXT"
+            >
+              <FileDown className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
         
         <div className="flex items-center gap-2 h-8">
           {currentAiData.aiEnhanced && (
