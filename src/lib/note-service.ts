@@ -97,5 +97,13 @@ export const noteService = {
     const filtered = getLocalNotes().filter(n => n.id !== id);
     saveLocalNotes(filtered);
     return filtered.sort((a, b) => b.updatedAt - a.updatedAt);
+  },
+
+  /**
+   * Purge all local data
+   */
+  async clearAllNotes(): Promise<Note[]> {
+    saveLocalNotes([]);
+    return [];
   }
 };
