@@ -23,7 +23,7 @@ const STORAGE_KEY = 'neuronote_data';
 
 /**
  * Retrieves notes from localStorage. Returns an empty array if none found or during SSR.
- * Includes migration logic for older note versions.
+ * Includes robust migration logic for older note versions and corrupted data.
  */
 export function getLocalNotes(): Note[] {
   if (typeof window === 'undefined') return [];
@@ -38,14 +38,20 @@ export function getLocalNotes(): Note[] {
       id: note.id || crypto.randomUUID(),
       content: note.content || '',
       summary: note.summary || '',
-      createdAt: note.createdAt || Date.now(),
-      updatedAt: note.updatedAt || Date.now(),
-      structured: note.structured || { tasks: [], ideas: [], expenses: [], important: [] },
-      tags: note.tags || [],
+      createdAt: typeof note.createdAt === 'number' ? note.createdAt : Date.now(),
+      updatedAt: typeof note.updatedAt === 'number' ? note.updatedAt : Date.now(),
+      structured: {
+        tasks: Array.isArray(note.structured?.tasks) ? note.structured.tasks : [],
+        ideas: Array.isArray(note.structured?.ideas) ? note.structured.ideas : [],
+        expenses: Array.isArray(note.structured?.expenses) ? note.structured.expenses : [],
+        important: Array.isArray(note.structured?.important) ? note.structured.important : [],
+      },
+      tags: Array.isArray(note.tags) ? note.tags : [],
       aiEnhanced: !!note.aiEnhanced,
-      syncStatus: note.syncStatus || 'local'
+      syncStatus: (['local', 'pending', 'synced', 'failed'].includes(note.syncStatus)) ? note.syncStatus : 'local'
     }));
   } catch (error) {
+    // Graceful recovery from corrupted JSON
     return [];
   }
 }

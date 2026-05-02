@@ -15,8 +15,7 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
   const title = note.summary || 'Untitled Note';
   
   // Preview logic: take the content excluding the summary line if possible
-  const contentWithoutTitle = note.content.replace(note.summary, '').trim();
-  const preview = contentWithoutTitle || 'No additional content...';
+  const preview = note.content.replace(note.summary, '').trim() || 'No additional content...';
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -44,10 +43,9 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
+            <h3 className="text-lg font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors pr-6">
               {title}
             </h3>
-            {/* Sync Status Badge */}
             <div className={cn(
               "flex items-center gap-1 text-[9px] font-bold uppercase tracking-tighter px-1.5 py-0.5 rounded-md border shrink-0",
               note.syncStatus === 'synced' ? "bg-emerald-50 text-emerald-600 border-emerald-100" :
@@ -59,45 +57,45 @@ export function NoteCard({ note, onClick, onDelete }: NoteCardProps) {
               {note.syncStatus}
             </div>
           </div>
-          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10">
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed h-10 overflow-hidden">
             {preview}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 mt-1">
           {hasTasks && (
-            <div className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full border border-primary/10">
+            <div className="flex items-center gap-1 text-[9px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full border border-primary/10">
               <CheckCircle2 className="w-2.5 h-2.5" />
               TASK
             </div>
           )}
           {hasIdeas && (
-            <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+            <div className="flex items-center gap-1 text-[9px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
               < Lightbulb className="w-2.5 h-2.5" />
               IDEA
             </div>
           )}
           {hasExpenses && (
-            <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+            <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
               <Banknote className="w-2.5 h-2.5" />
               MONEY
             </div>
           )}
           {hasImportant && (
-            <div className="flex items-center gap-1 text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+            <div className="flex items-center gap-1 text-[9px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
               <AlertCircle className="w-2.5 h-2.5" />
               URGENT
             </div>
           )}
-          {note.tags && note.tags.slice(0, 2).map(tag => (
-            <div key={tag} className="text-[10px] font-bold text-muted-foreground/60 bg-secondary px-2 py-0.5 rounded-full border border-border/50">
+          {note.tags && note.tags.slice(0, 3).map(tag => (
+            <div key={tag} className="text-[9px] font-bold text-muted-foreground/60 bg-secondary px-2 py-0.5 rounded-full border border-border/50">
               #{tag.toUpperCase()}
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60">
+        <div className="flex items-center justify-between mt-1">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
             {formatDistanceToNow(note.updatedAt, { addSuffix: true })}
           </span>
         </div>

@@ -15,12 +15,11 @@ export const noteService = {
    * Fetch all notes from storage
    */
   async getNotes(): Promise<Note[]> {
-    // Simulate network delay for future backend readiness
     return getLocalNotes().sort((a, b) => b.updatedAt - a.updatedAt);
   },
 
   /**
-   * Create a fresh note object
+   * Create a fresh note object (Unsaved until content is added)
    */
   createEmptyNote(): Note {
     return {
@@ -45,6 +44,11 @@ export const noteService = {
     const existingIndex = allNotes.findIndex(n => n.id === id);
     const trimmedContent = content.trim();
 
+    // Prevent saving purely empty new notes
+    if (trimmedContent === '' && existingIndex === -1 && !aiData) {
+      return allNotes;
+    }
+
     // Determine structured data and summary
     const structured = aiData?.structured || extractStructure(content);
     const summary = aiData?.summary || generateSummary(content);
@@ -53,10 +57,7 @@ export const noteService = {
 
     let updatedNotes: Note[];
 
-    if (trimmedContent === '' && !aiData) {
-      // Discard empty note if it exists
-      updatedNotes = allNotes.filter(n => n.id !== id);
-    } else if (existingIndex > -1) {
+    if (existingIndex > -1) {
       // Update existing
       const updatedNote: Note = {
         ...allNotes[existingIndex],
@@ -66,7 +67,7 @@ export const noteService = {
         tags,
         aiEnhanced,
         updatedAt: Date.now(),
-        syncStatus: 'local' // Set to local until cloud sync logic is implemented
+        syncStatus: 'local'
       };
       updatedNotes = [updatedNote, ...allNotes.filter(n => n.id !== id)];
     } else {

@@ -43,13 +43,15 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
 
   const triggerSave = useCallback((newContent: string, aiData?: Partial<Note>) => {
     const trimmed = newContent.trim();
+    // Only save if content changed or we have new AI data
     if (trimmed !== lastSavedContent.current || aiData) {
       setIsSaving(true);
       onSave(initialNote.id, newContent, aiData);
       lastSavedContent.current = newContent;
       setIsSaving(false);
       setShowSaved(true);
-      setTimeout(() => setShowSaved(false), 2000);
+      // Brief visibility for the "Saved" indicator
+      setTimeout(() => setShowSaved(false), 1500);
     }
   }, [initialNote.id, onSave]);
 
@@ -57,6 +59,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     const value = e.target.value;
     setContent(value);
 
+    // If they edit an AI-enhanced note, revert to standard mode until re-enhanced
     if (currentAiData.aiEnhanced) {
       setCurrentAiData(prev => ({ ...prev, aiEnhanced: false }));
     }
@@ -64,7 +67,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       triggerSave(value);
-    }, 600);
+    }, 800);
   };
 
   const handleEnhanceWithAI = async () => {
@@ -105,6 +108,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
 
   const handleBack = () => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    // Final save check before navigating away
     if (content !== lastSavedContent.current) {
       onSave(initialNote.id, content, currentAiData.aiEnhanced ? currentAiData : undefined);
     }
@@ -119,7 +123,8 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
       summary: currentAiData.summary || initialNote.summary,
       structured: displayStructured,
       tags: currentAiData.tags || initialNote.tags,
-      updatedAt: Date.now()
+      updatedAt: Date.now(),
+      syncStatus: 'local'
     };
     shareNote(currentNote);
   };
@@ -143,7 +148,8 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
       summary: currentAiData.summary || initialNote.summary,
       structured: displayStructured,
       tags: currentAiData.tags || initialNote.tags,
-      updatedAt: Date.now()
+      updatedAt: Date.now(),
+      syncStatus: 'local'
     };
     downloadAsTxt(currentNote);
   };
@@ -165,11 +171,11 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
             <ChevronLeft className="w-6 h-6" />
           </button>
           
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <button 
               onClick={handleCopy}
               disabled={!content.trim()}
-              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-30"
+              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-20"
               title="Copy text"
             >
               <Copy className="w-4 h-4" />
@@ -177,7 +183,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
             <button 
               onClick={handleShare}
               disabled={!content.trim()}
-              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-30"
+              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-20"
               title="Share note"
             >
               <Share2 className="w-4 h-4" />
@@ -185,7 +191,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
             <button 
               onClick={handleExport}
               disabled={!content.trim()}
-              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-30"
+              className="p-2 rounded-full hover:bg-secondary active:scale-90 transition-all text-muted-foreground disabled:opacity-20"
               title="Export as TXT"
             >
               <FileDown className="w-4 h-4" />
@@ -226,16 +232,16 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
           />
         </div>
 
-        <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-border/10 bg-secondary/30 backdrop-blur-sm p-6 overflow-y-auto max-h-[50vh] md:max-h-full">
+        <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-border/10 bg-secondary/20 backdrop-blur-sm p-6 overflow-y-auto max-h-[45vh] md:max-h-full">
           <div className="flex flex-col gap-6">
             <button
               onClick={handleEnhanceWithAI}
               disabled={isEnhancing || !content.trim()}
               className={cn(
-                "w-full flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm transition-all duration-300",
+                "w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm transition-all duration-300",
                 isEnhancing 
                   ? "bg-secondary text-muted-foreground" 
-                  : "bg-primary text-white shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95"
+                  : "bg-primary text-white shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 disabled:opacity-50"
               )}
             >
               {isEnhancing ? (
@@ -253,13 +259,13 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
 
             {currentAiData.tags && currentAiData.tags.length > 0 && (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-muted-foreground/70">
+                <div className="flex items-center gap-2 text-muted-foreground/50">
                   <Tag className="w-3.5 h-3.5" />
                   <h3 className="text-[10px] font-bold uppercase tracking-widest">Tags</h3>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {currentAiData.tags.map(tag => (
-                    <span key={tag} className="px-2 py-0.5 bg-background rounded-full border text-[10px] font-medium text-muted-foreground uppercase">
+                    <span key={tag} className="px-2.5 py-1 bg-background rounded-full border text-[10px] font-bold text-muted-foreground/70 uppercase">
                       #{tag}
                     </span>
                   ))}
@@ -269,17 +275,17 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
 
             {hasAnyStructure && (
               <div className="space-y-8 animate-in fade-in duration-500">
-                <div className="flex items-center gap-2 text-primary">
+                <div className="flex items-center gap-2 text-primary/60">
                   <Sparkles className="w-4 h-4" />
-                  <h2 className="text-xs font-bold uppercase tracking-widest">Smart Structure</h2>
+                  <h2 className="text-[10px] font-bold uppercase tracking-widest">Smart Structure</h2>
                 </div>
 
-                <div className="space-y-8">
+                <div className="space-y-8 pb-10">
                   {displayStructured.tasks.length > 0 && (
                     <section className="space-y-3">
                       <div className="flex items-center gap-2 text-primary">
                         <CheckCircle2 className="w-4 h-4" />
-                        <h3 className="text-sm font-semibold">Tasks</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-tight">Tasks</h3>
                       </div>
                       <ul className="space-y-2">
                         {displayStructured.tasks.map((task, i) => (
@@ -295,7 +301,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
                     <section className="space-y-3">
                       <div className="flex items-center gap-2 text-emerald-600">
                         <Banknote className="w-4 h-4" />
-                        <h3 className="text-sm font-semibold">Expenses</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-tight">Expenses</h3>
                       </div>
                       <ul className="space-y-2">
                         {displayStructured.expenses.map((expense, i) => (
@@ -311,7 +317,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
                     <section className="space-y-3">
                       <div className="flex items-center gap-2 text-amber-600">
                         <Lightbulb className="w-4 h-4" />
-                        <h3 className="text-sm font-semibold">Ideas</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-tight">Ideas</h3>
                       </div>
                       <ul className="space-y-2">
                         {displayStructured.ideas.map((idea, i) => (
@@ -327,7 +333,7 @@ export function NoteEditor({ initialNote, onSave, onBack }: NoteEditorProps) {
                     <section className="space-y-3">
                       <div className="flex items-center gap-2 text-rose-600">
                         <AlertCircle className="w-4 h-4" />
-                        <h3 className="text-sm font-semibold">Important</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-tight">Important</h3>
                       </div>
                       <ul className="space-y-2">
                         {displayStructured.important.map((imp, i) => (
