@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useNotes } from '@/hooks/use-notes';
 import { NoteCard } from '@/components/NoteCard';
 import { NoteEditor } from '@/components/NoteEditor';
+import { InsightsPanel } from '@/components/InsightsPanel';
 import { Plus, NotebookPen, Search, X } from 'lucide-react';
 import { Note } from '@/lib/notes';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -97,7 +98,13 @@ export default function Home() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col gap-8">
+        {!isLoading && notes.length > 0 && (
+          <div className="animate-in fade-in duration-500 delay-100">
+            <InsightsPanel notes={notes} />
+          </div>
+        )}
+
         {isLoading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
