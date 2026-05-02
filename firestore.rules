@@ -1,0 +1,86 @@
+rules_version = '2';
+
+/**
+ * NeuroNote AI Security Rules
+ * 
+ * Core Philosophy: 
+ * This ruleset implements a strict path-based ownership model. Security is enforced by 
+ * leveraging the hierarchical structure of Firestore, where all user-specific data is 
+ * nested under a unique user ID. This ensures that authorization is performant, 
+ * atomic, and inherently secure by preventing cross-user data leakage.
+ * 
+ * Data Structure:
+ * - /users/{userId}: Private user profile data.
+ * - /users/{userId}/notes/{noteId}: Private notes owned by the specific user.
+ * 
+ * Key Security Decisions:
+ * - Path-Based Authorization: All access checks compare the path's {userId} segment 
+ *   directly against the requester's authentication UID (request.auth.uid).
+ * - Relational Integrity: On creation and update, rules verify that internal 
+ *   ownership fields (like 'userId' or 'id') match the authenticated user, preventing 
+ *   spoofing or accidental data misplacement.
+ * - Ownership Immutability: Once a document is created, the ownership fields 
+ *   (userId/id) are locked to prevent data from being "transferred" to other users.
+ * - Denormalization: Ownership fields are stored within documents to facilitate 
+ *   consistency checks and potentially future-proof complex queries.
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /** 
+     * @description Basic check to see if the requester is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** 
+     * @description Checks if the authenticated user's UID matches the provided userId segment.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** 
+     * @description Combined check for ownership and document existence for destructive operations.
+     */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      /**
+       * @description Rules for the UserProfile document. Restricted to the account owner.
+       * @path /users/{userId}
+       * @allow User 'abc' to (get) their own profile '/users/abc'.
+       * @deny User 'abc' to (get) user 'xyz's profile.
+       * @principle Restricts access to a user's own data tree and enforces document ownership.
+       */
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is strictly prohibited for privacy.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      match /notes/{noteId} {
+        /**
+         * @description Rules for personal notes. Only the owner of the parent user document can access.
+         * @path /users/{userId}/notes/{noteId}
+         * @allow User 'abc' to (create) a note in '/users/abc/notes/note123' if data.userId == 'abc'.
+         * @deny User 'abc' to (list) notes in '/users/xyz/notes/'.
+         * @principle Path-based ownership combined with relational integrity validation.
+         */
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
