@@ -1,9 +1,24 @@
-import type {Metadata} from 'next';
+
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'NeuroNote AI - Capture thoughts. Find structure.',
   description: 'A premium minimalist note-taking application designed for mental clarity and structured thinking.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'NeuroNote AI',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#696BDB',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({

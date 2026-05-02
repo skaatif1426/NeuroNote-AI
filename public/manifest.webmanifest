@@ -1,0 +1,27 @@
+
+{
+  "name": "NeuroNote AI",
+  "short_name": "NeuroNote",
+  "description": "Capture thoughts. Find structure.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EFF0F6",
+  "theme_color": "#696BDB",
+  "orientation": "portrait",
+  "scope": "/",
+  "id": "com.neuronote.ai",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/neuronote/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://picsum.photos/seed/neuronote/512/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

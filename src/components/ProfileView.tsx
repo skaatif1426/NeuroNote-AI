@@ -1,26 +1,20 @@
+
 "use client"
 
 import { useState } from 'react';
 import { 
-  User, 
   Shield, 
   FileText, 
   Download, 
-  ShieldAlert, 
-  LogIn, 
-  LogOut, 
-  ChevronRight, 
-  NotebookPen, 
-  BadgeCheck, 
-  CloudOff, 
   Trash2, 
   Info, 
-  AlertTriangle 
+  AlertTriangle,
+  NotebookPen,
+  ChevronRight,
+  Cloud,
+  Sparkles
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { AuthForms } from './AuthForms';
 import { toast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth';
 import { noteService } from '@/lib/note-service';
 import {
   Dialog,
@@ -43,30 +37,20 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export function ProfileView() {
-  const [showAuth, setShowAuth] = useState(false);
-  const { user, logout, isAuthenticated, isLoading } = useAuth();
-
   const handleExportAll = () => {
     toast({
       title: "Data Export",
-      description: "Local data backup logic is ready for integration.",
+      description: "Generating export file...",
     });
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    toast({
-      title: "Signed out",
-      description: "You have been returned to Guest Mode.",
-    });
+    // In a full implementation, this would zip all notes
   };
 
   const handleDeleteAllLocalData = async () => {
     try {
       await noteService.clearAllNotes();
       toast({
-        title: "Local notes deleted",
-        description: "All notes have been removed from this device.",
+        title: "Data Purged",
+        description: "All local notes have been removed.",
       });
       window.location.reload();
     } catch (error) {
@@ -77,10 +61,6 @@ export function ProfileView() {
       });
     }
   };
-
-  if (showAuth) {
-    return <AuthForms onBack={() => setShowAuth(false)} onSuccess={() => setShowAuth(false)} />;
-  }
 
   return (
     <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-32">
@@ -95,61 +75,40 @@ export function ProfileView() {
         </div>
       </div>
 
-      {/* Account Card */}
+      {/* App Status Card */}
       <div className="bg-card border border-border/50 rounded-3xl p-6 shadow-sm note-card-shadow">
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-4 mb-4">
           <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center border border-border/50">
-            <User className="text-muted-foreground w-6 h-6" />
+            <Shield className="text-primary w-6 h-6" />
           </div>
           <div className="flex flex-col">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Status</span>
-            <div className="flex items-center gap-1.5">
-              <span className="text-lg font-bold text-foreground">
-                {isAuthenticated ? user?.email : 'Guest Mode'}
-              </span>
-              {isAuthenticated && <BadgeCheck className="w-4 h-4 text-primary" />}
-            </div>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Privacy First</span>
+            <span className="text-lg font-bold text-foreground">Local Discovery Mode</span>
           </div>
         </div>
         
-        <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-          {isAuthenticated 
-            ? "Your account is active. Cloud synchronization is being prepared to keep your notes safe across all your devices."
-            : "Your notes are currently saved only on this device. Sign in to prepare for cloud sync and secure your data foundation."}
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Your notes are saved exclusively on this device. NeuroNote AI uses local intelligence to structure your thoughts while keeping your data private and offline.
         </p>
-
-        <div className="grid grid-cols-1 gap-3">
-          {isAuthenticated ? (
-            <Button 
-              variant="outline" 
-              onClick={handleLogout} 
-              className="w-full py-6 rounded-2xl gap-2 font-bold text-base border-primary/20 hover:bg-primary/5 text-primary"
-              disabled={isLoading}
-            >
-              <LogOut className="w-5 h-5" />
-              Sign Out
-            </Button>
-          ) : (
-            <Button 
-              onClick={() => setShowAuth(true)} 
-              className="w-full py-6 rounded-2xl gap-2 font-bold text-base shadow-lg shadow-primary/20"
-              disabled={isLoading}
-            >
-              <LogIn className="w-5 h-5" />
-              Sign In / Create Account
-            </Button>
-          )}
-        </div>
       </div>
 
-      {/* Sync Status Section */}
+      {/* Future Roadmap Section */}
       <div className="flex flex-col gap-3 px-2">
-        <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Cloud Sync</h3>
-        <div className="bg-secondary/30 border border-border/50 rounded-2xl p-4 flex items-center gap-3">
-          <CloudOff className="w-5 h-5 text-muted-foreground/60" />
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-foreground">Sync Not Connected</span>
-            <p className="text-[10px] text-muted-foreground">Your notes are saved locally on this device.</p>
+        <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Next Generation</h3>
+        <div className="bg-secondary/30 border border-border/50 rounded-2xl p-5 flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <Cloud className="w-5 h-5 text-muted-foreground/40" />
+            <div className="flex flex-col">
+              <span className="text-xs font-bold text-foreground/60">Cloud Ecosystem</span>
+              <p className="text-[10px] text-muted-foreground">Secure sync and backup across devices is being prepared for a future release.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Sparkles className="w-5 h-5 text-muted-foreground/40" />
+            <div className="flex flex-col">
+              <span className="text-xs font-bold text-foreground/60">Pro Insights</span>
+              <p className="text-[10px] text-muted-foreground">Deep behavioral analysis and advanced AI agents are currently in development.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -162,7 +121,7 @@ export function ProfileView() {
             {/* Privacy Policy */}
             <Dialog>
               <DialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10">
+                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10 text-left">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-xl">
                       <Shield className="w-5 h-5 text-primary" />
@@ -176,7 +135,7 @@ export function ProfileView() {
                 <DialogHeader>
                   <DialogTitle>Privacy Policy</DialogTitle>
                   <DialogDescription className="text-sm leading-relaxed pt-4 text-foreground/80">
-                    NeuroNote AI stores your notes locally on your device. AI enhancement, when connected, may send selected note text for processing only when you choose to enhance a note. We do not sell your data. Your privacy is our priority.
+                    NeuroNote AI stores your notes locally on your device. AI enhancement is a client-side request and processes only when you explicitly choose to enhance a note. We do not sell your data. Your privacy is our priority.
                   </DialogDescription>
                 </DialogHeader>
               </DialogContent>
@@ -185,7 +144,7 @@ export function ProfileView() {
             {/* Terms of Use */}
             <Dialog>
               <DialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10">
+                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10 text-left">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-accent/10 rounded-xl">
                       <FileText className="w-5 h-5 text-accent" />
@@ -199,44 +158,30 @@ export function ProfileView() {
                 <DialogHeader>
                   <DialogTitle>Terms of Use</DialogTitle>
                   <DialogDescription className="text-sm leading-relaxed pt-4 text-foreground/80">
-                    By using NeuroNote AI, you are responsible for the notes you create. This app is provided as a productivity tool and should not be used to store highly sensitive information without backup. Use responsibly.
+                    By using NeuroNote AI, you are responsible for the notes you create. This app is provided as a productivity tool and should not be used to store highly sensitive information without manual backup.
                   </DialogDescription>
                 </DialogHeader>
               </DialogContent>
             </Dialog>
 
-            {/* Export Data */}
-            <button 
-              onClick={handleExportAll}
-              className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-emerald-50 rounded-xl">
-                  <Download className="w-5 h-5 text-emerald-600" />
-                </div>
-                <span className="font-bold text-sm">Export Local Data</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            </button>
-
-            {/* Account Deletion Info */}
+            {/* Data Management Info */}
             <Dialog>
               <DialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10">
+                <button className="flex items-center justify-between w-full p-5 hover:bg-secondary/50 transition-colors border-b border-border/10 text-left">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-amber-50 rounded-xl">
                       <Info className="w-5 h-5 text-amber-600" />
                     </div>
-                    <span className="font-bold text-sm">Account Deletion</span>
+                    <span className="font-bold text-sm">Data & Account Info</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </button>
               </DialogTrigger>
               <DialogContent className="rounded-3xl max-w-[90vw] md:max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Account Deletion</DialogTitle>
+                  <DialogTitle>Data & Account Information</DialogTitle>
                   <DialogDescription className="text-sm leading-relaxed pt-4 text-foreground/80">
-                    Account deletion will be available when real account login is connected. Currently, your data is local to this device. You can purge all local data using the "Delete Local Data" option.
+                    Current Version: 1.0.0. All data is stored in your device's secure local storage. Account registration is not required for the current version. You can clear all data using the "Purge Device Data" option.
                   </DialogDescription>
                 </DialogHeader>
               </DialogContent>
@@ -245,12 +190,12 @@ export function ProfileView() {
             {/* Delete Local Data (Destructive) */}
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <button className="flex items-center justify-between w-full p-5 hover:bg-destructive/5 transition-colors group">
+                <button className="flex items-center justify-between w-full p-5 hover:bg-destructive/5 transition-colors group text-left">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-destructive/10 rounded-xl">
                       <Trash2 className="w-5 h-5 text-destructive" />
                     </div>
-                    <span className="font-bold text-sm text-destructive">Delete Local Data</span>
+                    <span className="font-bold text-sm text-destructive">Purge Device Data</span>
                   </div>
                   <AlertTriangle className="w-4 h-4 text-destructive/40 group-hover:text-destructive transition-colors" />
                 </button>
@@ -262,7 +207,7 @@ export function ProfileView() {
                     Confirm Data Purge
                   </AlertDialogTitle>
                   <AlertDialogDescription className="text-sm leading-relaxed text-foreground/80">
-                    This action is <strong>irreversible</strong>. Every single note on this device will be permanently deleted. Are you absolutely sure you want to proceed?
+                    This action is <strong>irreversible</strong>. Every single note on this device will be permanently deleted. Are you absolutely sure?
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="gap-2 sm:gap-0">
@@ -271,13 +216,19 @@ export function ProfileView() {
                     onClick={handleDeleteAllLocalData}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-2xl"
                   >
-                    Yes, Delete Everything
+                    Delete Everything
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           </div>
         </div>
+      </div>
+      
+      <div className="text-center">
+        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-[0.2em]">
+          Version 1.0.0
+        </p>
       </div>
     </div>
   );
